@@ -8,8 +8,9 @@ Your own free Windows 11 cloud PC, running in **your own** GitHub Codespace, wit
 1. Make a free GitHub account at github.com/signup.
 2. Tap **Open in GitHub Codespaces** above, then **Create codespace**. Pick the 2-core machine.
 3. Wait 10 to 20 minutes the first time while Windows 11 installs. You can watch it on the live screen (port 8006).
-4. Open the file **MY-PC.md** in your codespace. It has your own app link, your Windows App address, user name and private password.
-5. Open your app link in Safari, then Share > Add to Home Screen. Tap **Connect** to open Windows in the Windows App.
+4. **Keep your PC forever:** go to github.com/codespaces, tap ••• next to your codespace, choose **Keep codespace**. GitHub then never deletes it.
+5. Open the file **MY-PC.md** in your codespace. It has your own app link, your Windows App address, user name and private password.
+6. Open your app link in Safari, then Share > Add to Home Screen. Tap **Connect** to open Windows in the Windows App.
 
 ## Good to know
 - Each person uses their own GitHub account and their own free hours (GitHub Free gives about 60 hours a month on a 2-core machine).
