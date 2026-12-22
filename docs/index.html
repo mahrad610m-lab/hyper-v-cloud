@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hyper-V Cloud Software</title>
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      /* Custom look: Shadow-style cloud-PC brand site, navy glass in dark, pale blue in light. */
+      :root {
+        --x-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Geist", Roboto, Helvetica, Arial, sans-serif;
+        --x-blue: #2f8bff;
+        --x-cyan: #00c8ff;
+        --x-violet: #8a63c9;
+        --x-btn: linear-gradient(180deg, #5ab4ff 0%, #1a5aff 100%);
+        --x-bg: linear-gradient(170deg, #eef5ff 0%, #dbe8ff 60%, #eaf2ff 100%);
+        --x-ink: #0b1b3a;
+        --x-ink-2: #41517a;
+        --x-card: rgb(255 255 255 / 0.72);
+        --x-card-2: rgb(255 255 255 / 0.55);
+        --x-edge: rgb(11 27 58 / 0.12);
+        --x-top: rgb(255 255 255 / 0.9);
+        --x-shadow: 0 18px 50px rgb(11 27 58 / 0.14);
+        --x-glow-1: rgb(47 139 255 / 0.3);
+        --x-glow-2: rgb(0 200 255 / 0.22);
+        --x-accent: #1a4fd6;
+        --x-btn-solid: #1a5aff;
+      }
+      @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --x-accent: #7cc0ff; } }
+      :root[data-theme="dark"] { --x-accent: #7cc0ff; }
+      .x-cta, .x-msg--q, .x-guide__ask button { background-color: var(--x-btn-solid) !important; }
+      .x-cta--ghost { background-color: var(--x-card) !important; }
+      .x-cta--off { background-color: var(--x-card-2) !important; }
+      .x-cta, .x-btn, .x-guide__chips button, .x-foot nav a { min-height: var(--tap) !important; }
+      .x-foot nav a { display: inline-flex; align-items: center; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --x-bg: linear-gradient(170deg, #04122e 0%, #0a2a6b 55%, #06163a 100%);
+          --x-ink: #f3f7ff;
+          --x-ink-2: #a9bde6;
+          --x-card: rgb(255 255 255 / 0.11);
+          --x-card-2: rgb(255 255 255 / 0.07);
+          --x-edge: rgb(255 255 255 / 0.25);
+          --x-top: rgb(255 255 255 / 0.35);
+          --x-shadow: 0 24px 60px rgb(2 9 26 / 0.55);
+          --x-glow-1: rgb(47 139 255 / 0.5);
+          --x-glow-2: rgb(0 200 255 / 0.35);
+        }
+      }
+      :root[data-theme="dark"] {
+        --x-bg: linear-gradient(170deg, #04122e 0%, #0a2a6b 55%, #06163a 100%);
+        --x-ink: #f3f7ff;
+        --x-ink-2: #a9bde6;
+        --x-card: rgb(255 255 255 / 0.11);
+        --x-card-2: rgb(255 255 255 / 0.07);
+        --x-edge: rgb(255 255 255 / 0.25);
+        --x-top: rgb(255 255 255 / 0.35);
+        --x-shadow: 0 24px 60px rgb(2 9 26 / 0.55);
+        --x-glow-1: rgb(47 139 255 / 0.5);
+        --x-glow-2: rgb(0 200 255 / 0.35);
+      }
+
+      body {
+        background: var(--x-bg);
+        background-attachment: fixed;
+        color: var(--x-ink);
+        font-family: var(--x-sans);
+      }
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        z-index: -1;
+        border-radius: 50%;
+        filter: blur(110px);
+        pointer-events: none;
+      }
+      body::before { width: 46vw; height: 46vw; top: -10vw; left: -8vw; background: var(--x-glow-1); }
+      body::after { width: 40vw; height: 40vw; bottom: -12vw; right: -6vw; background: var(--x-glow-2); }
+      .page { max-width: 1180px; padding-block: 0 56px; gap: 0; }
+      .main { gap: 0; }
+      h1, h2, h3, p, li, dt, dd, caption, th, td, small, label { font-family: var(--x-sans); }
+
+      /* sticky slim nav */
+      .x-nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-inline: calc(var(--gutter) * -1);
+        padding: 10px clamp(16px, 3vw, 32px);
+        background: var(--x-card-2);
+        -webkit-backdrop-filter: blur(22px) saturate(1.4);
+        backdrop-filter: blur(22px) saturate(1.4);
+        border-bottom: 1px solid var(--x-edge);
+      }
+      .x-nav__logo {
+        font-weight: 600;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+        color: var(--x-ink);
+        white-space: nowrap;
+      }
+      .x-nav__logo { display: inline-flex; align-items: center; min-height: var(--tap); }
+      .x-nav__logo span { color: var(--x-accent); margin-left: 0.25em; }
+      .x-nav__links {
+        display: flex;
+        gap: 4px;
+        margin-left: auto;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .x-nav__links::-webkit-scrollbar { display: none; }
+      .x-nav__links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: var(--r-pill);
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--x-ink-2);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .x-nav__links a:hover { color: var(--x-ink); background: var(--x-card); }
+      .x-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 18px;
+        border-radius: var(--r-pill);
+        background: var(--x-btn);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px rgb(26 90 255 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.45);
+      }
+      .x-cta:hover { filter: brightness(1.06); }
+      .x-cta--lg { min-height: 52px; padding: 0 28px; font-size: 16px; }
+      .x-cta--ghost {
+        background: var(--x-card);
+        color: var(--x-ink);
+        border: 1px solid var(--x-edge);
+        box-shadow: none;
+      }
+      .x-cta--off {
+        background: var(--x-card-2);
+        color: var(--x-ink-2);
+        border: 1px solid var(--x-edge);
+        box-shadow: none;
+        opacity: 0.65;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      @media (max-width: 860px) { .x-nav__links { display: none; } .x-nav__links--keep { display: flex; } }
+
+      /* hero */
+      .x-hero {
+        display: grid;
+        gap: clamp(24px, 4vw, 48px);
+        align-items: center;
+        padding-block: clamp(48px, 8vw, 104px) clamp(32px, 5vw, 64px);
+      }
+      @media (min-width: 900px) { .x-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+      .x-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: var(--r-pill);
+        background: var(--x-card);
+        border: 1px solid var(--x-edge);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--x-ink);
+        margin-bottom: 20px;
+      }
+      .x-eyebrow::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3ddc84;
+        box-shadow: 0 0 10px #3ddc84;
+      }
+      .x-hero h1 {
+        font-size: clamp(38px, 6.4vw, 76px);
+        line-height: 1.02;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+      .x-hero h1 em {
+        font-style: normal;
+        color: var(--x-accent);
+      }
+      .x-lede { margin-top: 18px; font-size: clamp(16px, 1.6vw, 20px); color: var(--x-ink-2); max-width: 48ch; }
+      .x-hero__meta { margin-top: 14px; font-size: 14px; color: var(--x-ink-2); }
+      .x-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      .x-hero__media { position: relative; }
+      .x-hero__media::before {
+        content: "";
+        position: absolute;
+        inset: 6% 4%;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--x-glow-1), transparent 70%);
+        filter: blur(60px);
+      }
+      .x-hero__media img {
+        position: relative;
+        width: 100%;
+        border-radius: var(--r-xl);
+        border: 1px solid var(--x-edge);
+        box-shadow: var(--x-shadow);
+      }
+
+      /* sections */
+      .x-section {
+        padding-block: clamp(48px, 7vw, 96px) 0;
+        scroll-margin-top: 76px;
+      }
+      .x-head { max-width: 62ch; margin-bottom: clamp(28px, 4vw, 44px); }
+      .x-head__eyebrow {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--x-accent);
+        margin-bottom: 12px;
+      }
+      .x-head h2 {
+        font-size: clamp(28px, 4vw, 48px);
+        line-height: 1.06;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .x-head p.x-sub { margin-top: 14px; font-size: clamp(15px, 1.4vw, 18px); color: var(--x-ink-2); }
+
+      /* glass */
+      .x-glass {
+        position: relative;
+        border-radius: var(--r-xl);
+        background: var(--x-card);
+        -webkit-backdrop-filter: blur(26px) saturate(1.5);
+        backdrop-filter: blur(26px) saturate(1.5);
+        border: 1px solid var(--x-edge);
+        box-shadow: var(--x-shadow);
+        overflow: hidden;
+      }
+      .x-glass::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--x-top), transparent);
+      }
+
+      /* stats */
+      .x-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 14px;
+      }
+      .x-stat { padding: 24px; text-align: left; }
+      .x-stat b {
+        display: block;
+        font-size: clamp(26px, 3.4vw, 38px);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .x-stat span { display: block; margin-top: 8px; font-size: 13px; color: var(--x-ink-2); }
+
+      /* plans */
+      .x-plans { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+      .x-plan { display: flex; flex-direction: column; gap: 16px; padding: clamp(24px, 3vw, 34px); }
+      .x-plan h3 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.02em; }
+      .x-plan__price { font-size: 15px; color: var(--x-ink-2); }
+      .x-plan ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+      .x-plan li { padding: 11px 0; border-bottom: 1px solid var(--x-edge); font-size: 15px; }
+      .x-plan li:last-child { border-bottom: 0; }
+      .x-plan li::before { content: "✓"; color: var(--x-blue); font-weight: 600; margin-right: 10px; }
+      .x-plan__foot { margin-top: auto; display: grid; gap: 10px; justify-items: start; }
+      .x-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        align-self: flex-start;
+        padding: 5px 12px;
+        border-radius: var(--r-pill);
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--x-edge);
+        background: var(--x-card-2);
+        color: var(--x-ink);
+      }
+      .x-tag--now { background: linear-gradient(180deg, rgb(61 220 132 / 0.3), rgb(61 220 132 / 0.14)); }
+      .x-tag--soon { color: var(--x-ink-2); }
+      .x-fine { font-size: 13px; color: var(--x-ink-2); }
+
+      /* bank card */
+      .x-bankwrap { display: grid; gap: 20px; align-items: center; }
+      @media (min-width: 900px) { .x-bankwrap { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); } }
+      .x-bank {
+        aspect-ratio: 1.586;
+        padding: 22px;
+        border-radius: var(--r-l);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: #fff;
+        background-color: #0a2a6b;
+        background-image: linear-gradient(140deg, rgb(26 90 255 / 0.9), rgb(10 42 107 / 0.95) 55%, rgb(106 70 170 / 0.92));
+        border: 1px solid rgb(255 255 255 / 0.3);
+        box-shadow: var(--x-shadow);
+      }
+      .x-bank__top { display: flex; align-items: center; justify-content: space-between; }
+      .x-bank__brand { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; }
+      .x-chip {
+        width: 42px;
+        height: 32px;
+        border-radius: 7px;
+        background: linear-gradient(140deg, #ffe9a8, #d8a53c);
+        border: 1px solid rgb(255 255 255 / 0.5);
+      }
+      .x-bank__num { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: clamp(17px, 2.4vw, 22px); letter-spacing: 0.12em; }
+      .x-bank__row { display: flex; justify-content: space-between; align-items: flex-end; font-size: 13px; }
+      .x-bank__row small { display: block; opacity: 0.85; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+      .x-bank__name { font-size: 15px; font-weight: 600; }
+
+      /* steps */
+      .x-steps { display: grid; gap: 16px; }
+      .x-step { display: grid; gap: 16px; padding: clamp(22px, 2.6vw, 32px); }
+      @media (min-width: 900px) { .x-step { grid-template-columns: 120px minmax(0, 1fr) minmax(0, 230px); align-items: start; } }
+      .x-step__num {
+        font-size: clamp(32px, 4vw, 46px);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        color: var(--x-accent);
+      }
+      .x-step__eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--x-ink-2); margin-top: 4px; }
+      .x-step h3 { font-size: clamp(19px, 2vw, 24px); font-weight: 600; letter-spacing: -0.015em; margin-bottom: 10px; }
+      .x-step p { font-size: 15px; color: var(--x-ink-2); }
+      .x-step p + p, .x-step p + .x-links, .x-step .x-links { margin-top: 14px; }
+      .x-links { display: flex; flex-wrap: wrap; gap: 10px; }
+      .x-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: var(--r-pill);
+        background: var(--x-card-2);
+        border: 1px solid var(--x-edge);
+        color: var(--x-ink);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .x-btn:hover { background: var(--x-card); }
+      .x-panel {
+        display: grid;
+        gap: 6px;
+        padding: 18px;
+        border-radius: var(--r-m);
+        background: var(--x-card-2);
+        border: 1px solid var(--x-edge);
+        font-size: 14px;
+      }
+      .x-panel dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--x-ink-2); }
+      .x-panel dd { margin: 0 0 8px; color: var(--x-ink); }
+      .x-panel dd:last-child { margin-bottom: 0; }
+      .x-important {
+        border-left: 3px solid var(--x-violet);
+        padding-left: 16px;
+        color: var(--x-ink) !important;
+      }
+      .x-important strong { display: block; margin-bottom: 4px; }
+
+      /* feature cards */
+      .x-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+      .x-card { padding: 26px; }
+      .x-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+      .x-card p, .x-card li { font-size: 14.5px; color: var(--x-ink-2); }
+
+      /* platform badges */
+      .x-plats { display: flex; flex-wrap: wrap; gap: 12px; }
+      .x-plat {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 20px;
+        border-radius: var(--r-pill);
+        background: var(--x-card);
+        border: 1px solid var(--x-edge);
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .x-plat b { font-weight: 600; }
+      .x-plat span { color: var(--x-ink-2); font-size: 13px; }
+
+      /* guide */
+      .x-guide { display: grid; gap: 16px; padding: clamp(22px, 3vw, 32px); }
+      .x-guide__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .x-guide__chips button {
+        min-height: 38px;
+        padding: 0 14px;
+        border-radius: var(--r-pill);
+        border: 1px solid var(--x-edge);
+        background: var(--x-card-2);
+        color: var(--x-ink);
+        font: 500 13px/1.3 var(--x-sans);
+        cursor: pointer;
+      }
+      .x-guide__chips button:hover { background: var(--x-card); }
+      .x-guide__log { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+      .x-guide__log:empty { display: none; }
+      .x-msg {
+        max-width: 85%;
+        padding: 12px 16px;
+        border-radius: var(--r-m);
+        font-size: 15px;
+        overflow-wrap: anywhere;
+      }
+      .x-msg--q { align-self: flex-end; background: var(--x-btn); color: #fff; border-bottom-right-radius: 4px; }
+      .x-msg--a { align-self: flex-start; background: var(--x-card-2); color: var(--x-ink); border: 1px solid var(--x-edge); border-bottom-left-radius: 4px; }
+      .x-msg--a b { display: block; font-size: 12px; font-weight: 600; color: var(--x-ink-2); margin-bottom: 4px; }
+      .x-guide__ask { display: flex; gap: 8px; }
+      .x-guide__ask input {
+        flex: 1;
+        min-width: 0;
+        min-height: var(--tap);
+        padding: 0 16px;
+        border-radius: var(--r-pill);
+        border: 1px solid var(--x-edge);
+        background: var(--x-card-2);
+        color: var(--x-ink);
+        font: 400 16px/1.3 var(--x-sans);
+      }
+      .x-guide__ask input::placeholder { color: var(--x-ink-2); }
+      .x-guide__ask button {
+        min-height: var(--tap);
+        padding: 0 22px;
+        border: 0;
+        border-radius: var(--r-pill);
+        background: var(--x-btn);
+        color: #fff;
+        font: 600 15px/1 var(--x-sans);
+        cursor: pointer;
+      }
+
+      /* footer */
+      .x-foot {
+        margin-top: clamp(48px, 7vw, 88px);
+        padding-top: 28px;
+        border-top: 1px solid var(--x-edge);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px 24px;
+        font-size: 13.5px;
+        color: var(--x-ink-2);
+      }
+      .x-foot nav { display: flex; flex-wrap: wrap; gap: 8px; }
+      .x-foot nav a {
+        padding: 7px 14px;
+        border-radius: var(--r-pill);
+        background: var(--x-card-2);
+        border: 1px solid var(--x-edge);
+        color: var(--x-ink);
+        font-size: 12.5px;
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .x-foot .badge { background: var(--x-card); border: 1px solid var(--x-edge); color: var(--x-ink); }
+
+      /* reveal on scroll */
+      .x-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); }
+      .x-reveal.is-in { opacity: 1; transform: none; }
+      @media (prefers-reduced-motion: reduce) { .x-reveal { opacity: 1; transform: none; transition: none; } }
+
+      a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--x-blue); outline-offset: 3px; }
+    </style>
+  <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hyper-V Cloud"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head>
+  <body>
+    <div class="page" id="top">
+      <header class="x-nav">
+        <a class="x-nav__logo" href="#top">Hyper-V <span>Cloud</span></a>
+        <nav class="x-nav__links" aria-label="Sections">
+          <a href="#plan">Plans</a>
+          <a href="#how">How it works</a>
+          <a href="#app">App</a>
+          <a href="#guide">Hyper Guide</a>
+          <a href="#know">FAQ</a>
+        </nav>
+        <a class="x-cta" href="https://codespaces.new/mahrad610m-lab/hyper-v-cloud?quickstart=1" target="_blank" rel="noopener">Create my PC</a>
+      </header>
+      <main class="main">
+        <section class="x-hero">
+          <div>
+            <p class="x-eyebrow">Free · Windows 11 · iPhone and Android</p>
+            <h1><em>Hyper-V Cloud</em> Software</h1>
+            <p class="x-lede">Your own Windows 11 PC in the cloud. Free. Opens on your iPhone with the Windows App.</p>
+            <p class="x-hero__meta">Runs in your own GitHub account · comes with your own Hyper-V Direct Remote app</p>
+            <div class="x-ctas">
+              <a class="x-cta x-cta--lg" href="https://codespaces.new/mahrad610m-lab/hyper-v-cloud?quickstart=1" target="_blank" rel="noopener">Create my PC</a>
+              <a class="x-cta x-cta--lg x-cta--ghost" href="https://github.com/mahrad610m-lab/hyper-v-cloud" target="_blank" rel="noopener">See the template</a>
+            </div>
+            <p class="x-hero__meta">Create your PC in one tap. You need a free GitHub account.</p>
+          </div>
+          <div class="x-hero__media">
+            <img src="hvcloud-hero.jpg" alt="A glass cloud holding a Windows PC, with an iPhone streaming it" />
+          </div>
+        </section>
+
+        <section class="x-section" id="plan">
+          <div class="x-head x-reveal">
+            <p class="x-head__eyebrow">Plans</p>
+            <h2>Pick your Windows. Both are free.</h2>
+            <p class="x-sub">Uses your own GitHub Free hours.</p>
+          </div>
+          <div class="x-stats x-reveal">
+            <div class="x-glass x-stat"><b>2</b><span>CPU cores (Intel Xeon)</span></div>
+            <div class="x-glass x-stat"><b>~4 GB</b><span>RAM</span></div>
+            <div class="x-glass x-stat"><b>28 GB</b><span>Disk</span></div>
+            <div class="x-glass x-stat"><b>~60 h</b><span>Free each month, 2-core machine</span></div>
+          </div>
+          <div class="x-plans x-reveal" style="margin-top: 20px">
+            <article class="x-glass x-plan">
+              <span class="x-tag x-tag--now">Available now</span>
+              <h3>Windows 11 — Free</h3>
+              <p class="x-plan__price">Free. It runs on your own GitHub Free hours.</p>
+              <ul>
+                <li>Windows 11 Pro (64-bit, x64)</li>
+                <li>Sound and internet</li>
+                <li>Your own Hyper-V Direct Remote app</li>
+                <li>Live screen in the browser</li>
+              </ul>
+              <div class="x-plan__foot">
+                <p class="x-fine">Windows is not activated; use your own Windows 11 key if you have one.</p>
+                <a class="x-cta x-cta--lg" href="https://codespaces.new/mahrad610m-lab/hyper-v-cloud?quickstart=1" target="_blank" rel="noopener">Create my PC</a>
+              </div>
+            </article>
+            <article class="x-glass x-plan">
+              <span class="x-tag x-tag--soon">Coming soon</span>
+              <h3>Windows 10 — Free</h3>
+              <p class="x-plan__price">Free. It runs on your own GitHub Free hours.</p>
+              <ul>
+                <li>Windows 10 Pro (64-bit, x64)</li>
+                <li>Sound and internet</li>
+                <li>Your own Hyper-V Direct Remote app</li>
+                <li>Live screen in the browser</li>
+              </ul>
+              <div class="x-plan__foot">
+                <span class="x-cta x-cta--lg x-cta--off" aria-disabled="true">Coming soon</span>
+                <p class="x-fine">Windows 10 PCs are on the way. You'll be able to pick Windows 10 or Windows 11 for your PC.</p>
+              </div>
+            </article>
+          </div>
+          <div class="x-bankwrap x-reveal" style="margin-top: 32px">
+            <div class="x-bank">
+              <div class="x-bank__top">
+                <span class="x-bank__brand">HYPER-V CLOUD</span>
+                <span class="x-chip" aria-hidden="true"></span>
+              </div>
+              <p class="x-bank__num">•••• •••• •••• 8573</p>
+              <div class="x-bank__row">
+                <span><small>PC name</small><b class="x-bank__name">Mark's PC</b></span>
+                <span><small>Status</small>Online</span>
+              </div>
+            </div>
+            <p class="x-sub" style="color: var(--x-ink-2); font-size: 16px">
+              Your PC looks like this in the Hyper-V Direct Remote app: a liquid-glass bank card with your
+              own PC name, power state and one-tap Connect.
+            </p>
+          </div>
+        </section>
+
+        <section class="x-section" id="how">
+          <div class="x-head x-reveal">
+            <p class="x-head__eyebrow">How it works</p>
+            <h2>Eight steps from nothing to Windows on your iPhone.</h2>
+            <p class="x-sub">About 30 minutes the first time, most of it waiting.</p>
+          </div>
+          <div class="x-steps">
+            <article class="x-glass x-step x-reveal">
+              <div><p class="x-step__num">01</p><p class="x-step__eyebrow">GitHub</p></div>
+              <div>
+                <h3>Make a free GitHub account</h3>
+                <p>Enter your email and a password, then type in the code GitHub emails you.</p>
+                <div class="x-links"><a class="x-btn" href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup ↗</a></div>
+              </div>
+            </article>
+            <article class="x-glass x-step x-reveal">
+              <div><p class="x-step__num">02</p><p class="x-step__eyebrow">Create</p></div>
+              <div>
+                <h3>Tap Create my PC, then Create codespace</h3>
+                <p>Choose the 2-core machine.</p>
+                <div class="x-links"><a class="x-btn" href="https://codespaces.new/mahrad610m-lab/hyper-v-cloud?quickstart=1" target="_blank" rel="noopener">Create my PC ↗</a></div>
+              </div>
+            </article>
+            <article class="x-glass x-step x-reveal">
+              <div><p class="x-step__num">03</p><p class="x-step__eyebrow">10 to 20 min</p></div>
+              <div>
+                <h3>Wait while Windows 11 installs itself</h3>
+                <p>Only the first time. Watch it on the Live screen: Ports tab, port 8006.</p>
+              </div>
+            </article>
+            <article class="x-glass x-step x-reveal">
+              <div><p class="x-step__num">04</p><p class="x-step__eyebrow">Important</p></div>
+              <div>
+                <h3>Keep your PC forever</h3>
+                <p class="x-important"><strong>Do this once, right after Windows installs.</strong>Go to github.com/codespaces, tap the ••• next to your codespace, and choose Keep codespace. GitHub then never deletes it, so your Windows and files stay forever.</p>
+                <p class="x-fine" style="margin-top: 12px">It still sleeps when idle and pauses after your free monthly hours.</p>
+                <div class="x-links"><a class="x-btn" href="https://github.com/codespaces" target="_blank" rel="noopener">github.com/codespaces ↗</a></div>
+              </div>
+              <dl class="x-panel">
+                <dt>Status</dt>
+                <dd><span class="x-tag x-tag--now">Don't skip</span></dd>
+                <dt>Menu</dt>
+                <dd>••• › Keep codespace</dd>
+              </dl>
+            </article>
+            <article class="x-glass x-step x-reveal">
+              <div><p class="x-step__num">05</p><p class="x-step__eyebrow">MY-PC.md</p></div>
+              <div>
+                <h3>Open MY-PC.md in your codespace</h3>
+                <p>It has your own Hyper-V Direct Remote app link, your Windows App address, the user name "User" and your private password, made just for you.</p>
+              </div>
+            </article>
+            <article class="x-glass x-step x-reveal">
+              <div><p class="x-step__num">06</p><p class="x-step__eyebrow">Safari</p></div>
+              <div>
+                <h3>Add your app to the Home Screen</h3>
+                <p>Open your app link in Safari, tap Share, then Add to Home Screen. Now you have the Hyper-V Direct Remote app with the bank-card glass look.</p>
+              </div>
+            </article>
+            <article class="x-glass x-step x-reveal">
+              <div><p class="x-step__num">07</p><p class="x-step__eyebrow">App Store</p></div>
+              <div>
+                <h3>Install the Windows App, then Connect</h3>
+                <p>Get the official Windows App. In your Hyper-V app tap Connect, and Windows opens.</p>
+                <div class="x-links">
+                  <a class="x-btn" href="https://apps.apple.com/app/windows-app/id714464092" target="_blank" rel="noopener">Windows App on the App Store ↗</a>
+                  <a class="x-btn" href="https://play.google.com/store/apps/details?id=com.microsoft.rdc.androidx" target="_blank" rel="noopener">Windows App on Google Play ↗</a>
+                </div>
+              </div>
+            </article>
+            <article class="x-glass x-step x-reveal">
+              <div><p class="x-step__num">08</p><p class="x-step__eyebrow">Next time</p></div>
+              <div>
+                <h3>Power, start, Connect</h3>
+                <p>Tap Power in your app (it opens github.com/codespaces), start your codespace, wait a minute, then Connect.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="x-section" id="app">
+          <div class="x-head x-reveal">
+            <p class="x-head__eyebrow">Your own Hyper-V Direct Remote app</p>
+            <h2>One tap from your Home Screen to Windows.</h2>
+          </div>
+          <div class="x-plats x-reveal">
+            <span class="x-plat"><b>iPhone</b><span>Available now</span></span>
+            <span class="x-plat"><b>Android</b><span>Available now</span></span>
+          </div>
+          <p class="x-sub x-reveal" style="margin-top: 14px; color: var(--x-ink-2); max-width: 70ch">
+            Works on iPhone and Android: run your Windows 11 PC with the official Windows App and your own
+            Hyper-V Direct Remote app (on Android, open your app link in Chrome, then menu &gt; Add to Home screen).
+          </p>
+          <p class="x-sub x-reveal" style="margin-top: 10px; color: var(--x-ink-2); max-width: 70ch">
+            Your PC takes the first name from your GitHub account, like Mark's PC or Mike's PC.
+          </p>
+          <div class="x-grid x-reveal" style="margin-top: 24px">
+            <div class="x-glass x-card"><h3>Glass home screen</h3><p>A liquid-glass bank card with your PC name.</p></div>
+            <div class="x-glass x-card"><h3>Big power button</h3><p>Turns green when your PC is online.</p></div>
+            <div class="x-glass x-card"><h3>Connect</h3><p>Opens the official Windows App with the newest address. The address changes about every 60 minutes; your app updates itself.</p></div>
+            <div class="x-glass x-card"><h3>Live screen</h3><p>See your PC's screen right in the app.</p></div>
+            <div class="x-glass x-card"><h3>Screen size</h3><p>1920x1080, 1280x720, 2560x1440, or fit my phone.</p></div>
+            <div class="x-glass x-card"><h3>Rename your PC</h3><p>Give it any name you like.</p></div>
+          </div>
+        </section>
+
+        <section class="x-section" id="guide">
+          <div class="x-head x-reveal">
+            <p class="x-head__eyebrow">Hyper Guide</p>
+            <h2>Hyper Guide answers common questions instantly.</h2>
+            <p class="x-sub">Tap a question or type your own.</p>
+          </div>
+          <div class="x-glass x-guide x-reveal">
+            <div class="x-guide__chips" id="guide-chips" aria-label="Common questions"></div>
+            <div class="x-guide__log" id="guide-log" aria-live="polite"></div>
+            <div class="x-guide__ask">
+              <input id="guide-input" type="text" placeholder="Ask about your cloud PC" aria-label="Ask Hyper Guide" enterkeyhint="send" />
+              <button type="button" id="guide-send">Ask</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="x-section" id="know">
+          <div class="x-head x-reveal">
+            <p class="x-head__eyebrow">FAQ</p>
+            <h2>Good to know</h2>
+          </div>
+          <div class="x-grid x-reveal">
+            <div class="x-glass x-card"><h3>Your own account</h3><p>Each person uses their own GitHub account and their own free hours.</p></div>
+            <div class="x-glass x-card"><h3>Your password stays private</h3><p>It is created only inside your codespace and never shown on this page.</p></div>
+            <div class="x-glass x-card"><h3>Keep your app link private</h3><p>Anyone with it could reach your PC.</p></div>
+            <div class="x-glass x-card"><h3>Keep your files</h3><p>Turn on Keep codespace (step 4) so GitHub never deletes your PC.</p></div>
+          </div>
+        </section>
+      </main>
+      <footer class="x-foot">
+        <p>Hyper-V Cloud Software · made by Mahrad · Not affiliated with Microsoft or GitHub. Windows is a trademark of Microsoft.</p>
+        <nav aria-label="Back to sections">
+          <a href="#top">Top</a>
+          <a href="#plan">Plans</a>
+          <a href="#how">How it works</a>
+          <a href="#app">App</a>
+          <a href="#guide">Hyper Guide</a>
+          <a href="#know">FAQ</a>
+        </nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
+      </footer>
+    </div>
+    <script src="hark.js"></script>
+    <script>
+      (function () {
+        var qa = [
+          { q: "Is it really free?", k: ["free", "cost", "price", "pay", "charge", "money", "hours"], a: "Yes. It runs on your own GitHub Free account, about 60 hours a month. After that GitHub pauses it until the 1st of next month. Nothing is charged unless you add a payment method to GitHub yourself." },
+          { q: "Do I need a GitHub account?", k: ["github", "account", "signup", "sign up", "register"], a: "Yes, everyone uses their own. Make one free at github.com/signup." },
+          { q: "How long does the first start take?", k: ["long", "first", "install", "minutes", "wait", "slow", "time"], a: "10 to 20 minutes while Windows installs. Later starts take about 1 to 3 minutes." },
+          { q: "Where is my password?", k: ["password", "user", "login", "log in", "username", "my-pc"], a: "In MY-PC.md in your codespace. User name is User." },
+          { q: "Can I play games?", k: ["game", "games", "play", "gpu", "graphics", "youtube"], a: "Light browser games and YouTube work. Big 3D games won't: there is no graphics card, 2 cores and about 4 GB RAM. Many online games block virtual machines." },
+          { q: "Why did my PC turn off?", k: ["off", "stopped", "stop", "idle", "sleep", "shut", "power"], a: "Codespaces stop after being idle to save your free hours. Tap Power in your app to start it again. Your files stay." },
+          { q: "Will my PC be deleted?", k: ["delete", "deleted", "keep", "forever", "30 days", "lose", "files"], a: "Not if you turn on Keep codespace: github.com/codespaces, ••• next to your codespace, Keep codespace. Without it, GitHub deletes a codespace after 30 days unused." },
+          { q: "Is Windows activated?", k: ["activate", "activated", "activation", "key", "license"], a: "No. Add your own Windows 11 key in Settings > System > Activation if you have one." },
+          { q: "Connect does nothing", k: ["connect", "nothing", "not working", "doesn't work", "address", "broken"], a: "Install the Windows App first, make sure your codespace is running, wait a minute for the new address, then tap Connect again." },
+          { q: "Can I share my PC?", k: ["share", "friend", "friends", "family", "others"], a: "Keep your app link and password private. Each friend should create their own PC with their own GitHub account." },
+          { q: "Does it work on iPhone and Android?", k: ["iphone", "ipad", "mac", "android", "phone", "windows app", "device"], a: "Yes. Use the official Windows App on iPhone or Android, plus your own Hyper-V Direct Remote app. It also works on iPad, Mac and Windows." }
+        ];
+        var chips = document.getElementById("guide-chips");
+        var log = document.getElementById("guide-log");
+        var input = document.getElementById("guide-input");
+        var send = document.getElementById("guide-send");
+
+        function add(cls, text, title) {
+          var m = document.createElement("div");
+          m.className = "x-msg " + cls;
+          if (title) { var b = document.createElement("b"); b.textContent = title; m.appendChild(b); }
+          m.appendChild(document.createTextNode(text));
+          log.appendChild(m);
+          log.scrollTop = log.scrollHeight;
+        }
+        function match(text) {
+          var t = " " + text.toLowerCase().replace(/[^a-z0-9' -]/g, " ") + " ";
+          var best = null, top = 0;
+          qa.forEach(function (item) {
+            var s = 0;
+            item.k.forEach(function (w) { if (t.indexOf(w) !== -1) s += w.length > 5 ? 2 : 1; });
+            if (item.q.toLowerCase() === text.toLowerCase().trim()) s += 10;
+            if (s > top) { top = s; best = item; }
+          });
+          return best;
+        }
+        function ask(text) {
+          text = text.trim();
+          if (!text) {
+            add("x-msg--a", "Type a question in the box, or tap one of the questions above.", "Hyper Guide");
+            input.focus();
+            return;
+          }
+          add("x-msg--q", text);
+          var hit = match(text);
+          if (hit) add("x-msg--a", hit.a, "Hyper Guide");
+          else add("x-msg--a", "I don't know that one yet. Try a question above, such as passwords, free hours, games or Connect.", "Hyper Guide");
+        }
+        qa.forEach(function (item) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = item.q;
+          b.addEventListener("click", function () { ask(item.q); });
+          chips.appendChild(b);
+        });
+        send.addEventListener("click", function () { ask(input.value); input.value = ""; });
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); ask(input.value); input.value = ""; }
+        });
+
+        var items = [].slice.call(document.querySelectorAll(".x-reveal"));
+        if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          items.forEach(function (el) { el.classList.add("is-in"); });
+        } else {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+            });
+          }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+          items.forEach(function (el) { io.observe(el); });
+        }
+      })();
+    </script>
+  </body>
+</html>
