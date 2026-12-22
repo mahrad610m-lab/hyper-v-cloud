@@ -8,3 +8,12 @@ if [ ! -f .env ]; then
   printf 'PASSWORD=%s\nPCID=%s\n' "$PW" "$ID" > .env
 fi
 grep -q '^CS=' .env || echo "CS=${CODESPACE_NAME:-}" >> .env
+# Your first name from your GitHub account, for "<Name>'s PC"
+if ! grep -q '^OWNER=' .env; then
+  N=""; U="${GITHUB_USER:-}"
+  if [ -n "$U" ]; then N=$(curl -fsS "https://api.github.com/users/$U" 2>/dev/null | python3 -c 'import sys,json;print((json.load(sys.stdin).get("name") or "").strip())' 2>/dev/null); fi
+  [ -z "$N" ] && N=$(git config --get user.name 2>/dev/null)
+  [ -z "$N" ] && N="$U"
+  F=$(echo "$N" | awk '{print $1}' | tr -cd 'A-Za-z0-9\-')
+  echo "OWNER=$F" >> .env
+fi

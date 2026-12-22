@@ -16,6 +16,7 @@ TARGETS = _local_ips() + ["20.20.20.21", "127.0.0.1"]
 PCID = os.environ.get("PCID", "")
 PASSWORD = os.environ.get("PASSWORD", "")
 CS = os.environ.get("CS", "")
+OWNER = os.environ.get("OWNER", "")
 BASE = "https://win11-remote.mahrad610-m.workers.dev/u/" + PCID
 APP = BASE + "/go"
 
@@ -26,7 +27,7 @@ def log(*a):
 
 def publish(addr):
     live = f"https://{CS}-8006.app.github.dev/" if CS else "(open the Ports tab, port 8006)"
-    text = (f"# Your Hyper-V Cloud PC\n\n"
+    text = (f"# {OWNER + chr(39) + 's PC' if OWNER else 'Your Hyper-V Cloud PC'}\n\n"
             f"Your own Hyper-V Direct Remote app: {APP}\n"
             f"(open it in Safari, then Share > Add to Home Screen)\n\n"
             f"Windows App address: {addr}\n\nUser name: User\n\nPassword: {PASSWORD}\n\n"
@@ -41,7 +42,7 @@ def publish(addr):
     if not PCID:
         return
     try:
-        body = json.dumps({"addr": addr, "cs": CS}).encode()
+        body = json.dumps({"addr": addr, "cs": CS, "owner": OWNER}).encode()
         urllib.request.urlopen(urllib.request.Request(BASE + "/addr", data=body, method="POST", headers={"User-Agent": "hvcloud", "content-type": "application/json"}), timeout=20).read()
         log("app updated")
     except Exception as e:

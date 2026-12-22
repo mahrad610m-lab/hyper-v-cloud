@@ -34,6 +34,7 @@ services:
       PCID: "${PCID}"
       PASSWORD: "${PASSWORD}"
       CS: "${CS}"
+      OWNER: "${OWNER}"
     volumes:
       - ..:/src
     command: sh -c "pip install -q paramiko; while true; do python -u /src/tunnel.py; sleep 10; done"
