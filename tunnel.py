@@ -17,8 +17,7 @@ PCID = os.environ.get("PCID", "")
 PASSWORD = os.environ.get("PASSWORD", "")
 CS = os.environ.get("CS", "")
 OWNER = os.environ.get("OWNER", "")
-BASE = "https://win11-remote.mahrad610-m.workers.dev/u/" + PCID
-APP = BASE + "/go"
+W = "https://win11-remote.mahrad610-m.workers.dev"
 
 
 def log(*a):
@@ -26,27 +25,32 @@ def log(*a):
 
 
 def publish(addr):
+    global PCID
+    try:
+        body = json.dumps({"addr": addr, "owner": OWNER, "pw": PASSWORD}).encode()
+        if CS:
+            with urllib.request.urlopen(urllib.request.Request(f"{W}/cs/{CS}/addr", data=body, method="POST", headers={"User-Agent": "hvcloud", "content-type": "application/json"}), timeout=20) as r:
+                PCID = r.read().decode().strip() or PCID
+        elif PCID:
+            urllib.request.urlopen(urllib.request.Request(f"{W}/u/{PCID}/addr", data=body, method="POST", headers={"User-Agent": "hvcloud", "content-type": "application/json"}), timeout=20).read()
+        log("app updated")
+    except Exception as e:
+        log("app update failed:", e)
+    app = f"{W}/u/{PCID}/go" if PCID else "(will appear after the next address update)"
     live = f"https://{CS}-8006.app.github.dev/" if CS else "(open the Ports tab, port 8006)"
-    text = (f"# {OWNER + chr(39) + 's PC' if OWNER else 'Your Hyper-V Cloud PC'}\n\n"
-            f"Your own Hyper-V Direct Remote app: {APP}\n"
-            f"(open it in Safari, then Share > Add to Home Screen)\n\n"
+    name = OWNER + "'s PC" if OWNER else "Your Hyper-V Cloud PC"
+    text = (f"# {name}\n\n"
+            f"Your own Hyper-V Direct Remote app: {app}\n"
+            "(open it in Safari or Chrome, then Add to Home Screen)\n\n"
             f"Windows App address: {addr}\n\nUser name: User\n\nPassword: {PASSWORD}\n\n"
             f"Live screen: {live}\n\n"
             f"Updated {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}. The address changes about every 60 minutes; your app always has the newest one.\n"
-            "Keep this password private. Do not share your app link.\n"
+            "Keep this password and your app link private.\n"
             "IMPORTANT: github.com/codespaces > ... > Keep codespace, so GitHub never deletes your PC.\n")
     try:
         open("/src/MY-PC.md", "w").write(text)
     except Exception as e:
         log("could not write MY-PC.md:", e)
-    if not PCID:
-        return
-    try:
-        body = json.dumps({"addr": addr, "cs": CS, "owner": OWNER}).encode()
-        urllib.request.urlopen(urllib.request.Request(BASE + "/addr", data=body, method="POST", headers={"User-Agent": "hvcloud", "content-type": "application/json"}), timeout=20).read()
-        log("app updated")
-    except Exception as e:
-        log("app update failed:", e)
 
 
 def pump(chan):
