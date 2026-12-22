@@ -1,0 +1,11 @@
+{
+  "name": "Hyper-V Cloud PC (Windows 11 LTSC)",
+  "service": "windows",
+  "forwardPorts": [8006],
+  "portsAttributes": { "8006": { "label": "Windows (live screen)", "onAutoForward": "silent" } },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "dockerComposeFile": ["../codespaces.yml", "win11ltsc.yml"],
+  "initializeCommand": "sh .devcontainer/init.sh",
+  "postAttachCommand": "cat /workspaces/*/MY-PC.md 2>/dev/null || true",
+  "hostRequirements": { "cpus": 2 }
+}

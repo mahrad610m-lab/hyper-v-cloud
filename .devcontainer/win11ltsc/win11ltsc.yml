@@ -1,0 +1,4 @@
+services:
+  windows:
+    environment:
+      VERSION: "11l"
