@@ -32,7 +32,8 @@ def publish(addr):
             f"Windows App address: {addr}\n\nUser name: User\n\nPassword: {PASSWORD}\n\n"
             f"Live screen: {live}\n\n"
             f"Updated {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}. The address changes about every 60 minutes; your app always has the newest one.\n"
-            "Keep this password private. Do not share your app link.\n")
+            "Keep this password private. Do not share your app link.\n"
+            "IMPORTANT: github.com/codespaces > ... > Keep codespace, so GitHub never deletes your PC.\n")
     try:
         open("/src/MY-PC.md", "w").write(text)
     except Exception as e:
