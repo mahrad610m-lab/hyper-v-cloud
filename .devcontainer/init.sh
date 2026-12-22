@@ -17,3 +17,6 @@ if ! grep -q '^OWNER=' .env; then
   F=$(echo "$N" | awk '{print $1}' | tr -cd 'A-Za-z0-9\-')
   echo "OWNER=$F" >> .env
 fi
+# Give the Hyper AI helper inside Windows its private id
+. ./.env 2>/dev/null
+mkdir -p oem && printf '%s' "$PCID" > oem/pcid.txt

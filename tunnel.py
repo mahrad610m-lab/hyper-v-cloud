@@ -14,6 +14,7 @@ def _local_ips():
     return [i for i in ips if ":" not in i and not i.startswith("20.20.20.")]
 TARGETS = _local_ips() + ["20.20.20.21", "127.0.0.1"]
 PCID = os.environ.get("PCID", "")
+PCID_AGENT = PCID
 PASSWORD = os.environ.get("PASSWORD", "")
 CS = os.environ.get("CS", "")
 OWNER = os.environ.get("OWNER", "")
@@ -27,7 +28,7 @@ def log(*a):
 def publish(addr):
     global PCID
     try:
-        body = json.dumps({"addr": addr, "owner": OWNER, "pw": PASSWORD}).encode()
+        body = json.dumps({"addr": addr, "owner": OWNER, "pw": PASSWORD, "ak": PCID_AGENT}).encode()
         if CS:
             with urllib.request.urlopen(urllib.request.Request(f"{W}/cs/{CS}/addr", data=body, method="POST", headers={"User-Agent": "hvcloud", "content-type": "application/json"}), timeout=20) as r:
                 PCID = r.read().decode().strip() or PCID
