@@ -1,5 +1,5 @@
 {
-  "name": "Hyper-V Cloud PC",
+  "name": "Hyper-V Cloud PC (Windows 11)",
   "service": "windows",
   "forwardPorts": [8006],
   "portsAttributes": { "8006": { "label": "Windows (live screen)", "onAutoForward": "silent" } },
