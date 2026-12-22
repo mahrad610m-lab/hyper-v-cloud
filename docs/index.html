@@ -665,8 +665,31 @@
           </div>
           <p class="x-sub x-reveal" style="margin-top: 14px; color: var(--x-ink-2); max-width: 70ch">
             Works on iPhone and Android: run your Windows 11 PC with the official Windows App and your own
-            Hyper-V Direct Remote app (on Android, open your app link in Chrome, then menu &gt; Add to Home screen).
+            Hyper-V Direct Remote app (the steps for your phone are right here).
           </p>
+          <div class="x-glass x-card x-reveal" id="install-guide" style="margin-top: 18px">
+            <h3 id="ig-title">Add it to your Home Screen</h3>
+            <div id="ig-ios">
+              <p><b>iPhone (Safari)</b></p>
+              <ol style="margin: 8px 0 0 18px; line-height: 1.7">
+                <li>Open this page in <b>Safari</b> (not Chrome or another app).</li>
+                <li>Tap the <b>Share</b> button (square with an arrow up) at the bottom.</li>
+                <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+                <li>Tap <b>Add</b> at the top right. Open it from your Home Screen.</li>
+              </ol>
+            </div>
+            <div id="ig-android" style="margin-top: 14px">
+              <p><b>Android (Google Chrome)</b></p>
+              <button type="button" class="x-btn" id="ig-install" style="display:none; margin: 8px 0">Install app</button>
+              <ol style="margin: 8px 0 0 18px; line-height: 1.7">
+                <li>Open this page in <b>Google Chrome</b>.</li>
+                <li>Tap the <b>⋮</b> menu at the top right.</li>
+                <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+                <li>Tap <b>Install</b>. Open it from your Home screen.</li>
+              </ol>
+            </div>
+            <p id="ig-done" style="display:none">You're using the app from your Home Screen. All set.</p>
+          </div>
           <p class="x-sub x-reveal" style="margin-top: 10px; color: var(--x-ink-2); max-width: 70ch">
             Your PC takes the first name from your GitHub account, like Mark's PC or Mike's PC.
           </p>
@@ -798,6 +821,35 @@
             });
           }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
           items.forEach(function (el) { io.observe(el); });
+        }
+      })();
+    </script>
+    <script>
+      (function () {
+        var ua = navigator.userAgent || "";
+        var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var android = /Android/.test(ua);
+        var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+        var g = function (id) { return document.getElementById(id); };
+        if (standalone) { g("ig-ios").style.display = "none"; g("ig-android").style.display = "none"; g("ig-done").style.display = "block"; return; }
+        if (ios) { g("ig-android").style.display = "none"; g("ig-title").textContent = "Add it to your iPhone Home Screen"; }
+        if (android) { g("ig-ios").style.display = "none"; g("ig-title").textContent = "Install it on your Android phone"; }
+        var deferred = null;
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault(); deferred = e; g("ig-install").style.display = "inline-flex";
+        });
+        g("ig-install").addEventListener("click", function () {
+          if (!deferred) return; deferred.prompt();
+          deferred.userChoice.then(function () { deferred = null; g("ig-install").style.display = "none"; });
+        });
+        if ((ios || android) && !sessionStorage.getItem("ig-shown")) {
+          try { sessionStorage.setItem("ig-shown", "1"); } catch (e) {}
+          var bar = document.createElement("div");
+          bar.setAttribute("style", "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:999;padding:12px 14px;border-radius:16px;background:rgba(20,40,80,.85);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;gap:10px;align-items:center;font:500 14px/1.35 system-ui");
+          bar.innerHTML = '<span style="flex:1">' + (ios ? "Add Hyper-V Cloud to your Home Screen: tap Share, then Add to Home Screen." : "Install Hyper-V Cloud: tap ⋮ in Chrome, then Install app.") + '</span><a href="#install-guide" style="color:#fff;font-weight:700;text-decoration:underline">Show me</a><button type="button" aria-label="Close" style="background:none;border:0;color:#fff;font-size:20px">×</button>';
+          bar.querySelector("button").onclick = function () { bar.remove(); };
+          bar.querySelector("a").onclick = function () { bar.remove(); };
+          setTimeout(function () { document.body.appendChild(bar); }, 1500);
         }
       })();
     </script>
