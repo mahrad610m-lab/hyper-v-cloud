@@ -2,12 +2,7 @@
 
 Your own free Windows 11 cloud PC, running in **your own** GitHub Codespace, with your own **Hyper-V Direct Remote** app that connects through the official **Windows App**.
 
-Choose your Windows:
-
-- **Windows 11:** [Create my Windows 11 PC](https://codespaces.new/mahrad610m-lab/hyper-v-cloud?quickstart=1&devcontainer_path=.devcontainer%2Fdevcontainer.json)
-- **Windows 10:** [Create my Windows 10 PC](https://codespaces.new/mahrad610m-lab/hyper-v-cloud?quickstart=1&devcontainer_path=.devcontainer%2Fwin10%2Fdevcontainer.json)
-
-You pick once per PC. To switch, create a new codespace with the other version.
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/mahrad610m-lab/hyper-v-cloud?quickstart=1)
 
 ## How it works
 1. Make a free GitHub account at github.com/signup.

@@ -1,4 +1,0 @@
-services:
-  windows:
-    environment:
-      VERSION: "10"
