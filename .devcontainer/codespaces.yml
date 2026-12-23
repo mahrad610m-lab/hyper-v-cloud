@@ -8,7 +8,7 @@ services:
       DISK_SIZE: "28G"
       CPU_CORES: "max"
       DISK_MINIMUM: "1G"
-      USERNAME: "User"
+      USERNAME: "${USERNAME:-User}"
       PASSWORD: "${PASSWORD}"
       LANGUAGE: "English"
     devices:

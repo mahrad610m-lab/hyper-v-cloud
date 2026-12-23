@@ -37,6 +37,7 @@ Register-ScheduledTask -TaskName 'HyperV animations' -Action $a -Trigger (New-Sc
 Write-Host ("DONE2  TZ=" + (tzutil /g) + "  NOW=" + (Get-Date -Format "yyyy-MM-dd HH:mm") + "  tasks=" + ((Get-ScheduledTask -TaskName 'HyperV*').TaskName -join ','))
 # Your name on the sign-in screen (from your GitHub name)
 $o = (Get-Content C:\OEM\owner.txt -Encoding UTF8 -ErrorAction SilentlyContinue | Select-Object -First 1)
-if ($o) { Set-LocalUser -Name User -FullName $o }
+$un = 'User'; if (Test-Path C:\OEM\user.txt) { $t = (Get-Content C:\OEM\user.txt -Raw).Trim(); if ($t) { $un = $t } }
+if ($o) { Set-LocalUser -Name $un -FullName $o }
 # Short passwords stay safe: lock out after 10 wrong tries for 10 minutes
 net accounts /lockoutthreshold:10 /lockoutduration:10 /lockoutwindow:10 | Out-Null
